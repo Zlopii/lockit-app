@@ -23,10 +23,10 @@ color, Pixel-style grouped settings lists, and the phone's own Google Sans font 
 
 ## Install
 
-Download `lockit-apk` from the latest successful run under **Actions**, unzip it, then:
+Download `lockit.apk` from the [latest release](../../releases/latest) on your phone and open it, or from a computer:
 
 ```sh
-adb install -r app-release.apk
+adb install -r lockit.apk
 ```
 
 1. Open Lockit and pick the apps to lock.
