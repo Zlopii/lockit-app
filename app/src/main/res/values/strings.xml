@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lockit</string>
+    <string name="service_label">Lockit app lock</string>
+    <string name="service_description">Lockit only reads which app is opening, so it can ask for your fingerprint, face or PIN before a locked app shows. It doesn\'t read what\'s on your screen.</string>
+</resources>
