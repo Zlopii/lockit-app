@@ -23,26 +23,41 @@ color, Pixel-style grouped settings lists, and the phone's own Google Sans font 
 
 ## Install
 
-Download `lockit.apk` from the [latest release](../../releases/latest) on your phone and open it, or from a computer:
+On your phone, download `lockit.apk` from the [latest release](../../releases/latest) and open it.
 
-```sh
-adb install -r lockit.apk
-```
+Google Play Protect may block it ("App blocked to protect your device"), because Lockit uses an
+accessibility service. Two ways around that:
+
+- **From a Windows PC with adb (recommended):** install
+  [SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools), turn on
+  USB debugging on the phone (Settings > About phone > tap Build number 7 times, then
+  Settings > System > Developer options > USB debugging), plug the phone in, and run in the
+  platform-tools folder:
+
+  ```powershell
+  .\adb.exe install -r lockit.apk
+  ```
+
+- **On the phone:** Play Store > profile picture > Play Protect > ⚙ > turn off
+  "Scan apps with Play Protect", install, then turn it back on.
+
+Then:
 
 1. Open Lockit and pick the apps to lock.
 2. Tap **Turn on** and switch on **Lockit app lock** in Accessibility.
    If the switch is greyed out ("Restricted setting"), open App info > ⋮ > **Allow restricted settings**
-   and try again. Installing with `adb install` avoids this.
+   and try again. Installing with adb avoids this.
 3. Optional: lock **Settings** too, so nobody can switch Lockit off without you.
 
-## Build it yourself
+## Build it yourself (Windows)
 
-Needs JDK 17+ and the Android SDK (platform 36).
+Install [Android Studio](https://developer.android.com/studio), open this folder, and pick
+**Build > Generate App Bundles or APKs > Generate APKs**. Or from PowerShell, with JDK 17+ and
+`ANDROID_HOME` set:
 
-```sh
-sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
-./gradlew assembleRelease
-# app/build/outputs/apk/release/app-release.apk
+```powershell
+.\gradlew.bat assembleRelease
+# app\build\outputs\apk\release\app-release.apk
 ```
 
 ### Signing
