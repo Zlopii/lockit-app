@@ -31,7 +31,7 @@ jobs:
       - name: Build release APK
         env:
           LOCKIT_KEYSTORE_PASSWORD: ${{ secrets.LOCKIT_KEYSTORE_PASSWORD }}
-        run: ./gradlew --no-daemon assembleRelease
+        run: bash ./gradlew --no-daemon assembleRelease
       - uses: actions/upload-artifact@v4
         with:
           name: lockit-apk
