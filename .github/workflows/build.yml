@@ -32,6 +32,9 @@ jobs:
         env:
           LOCKIT_KEYSTORE_PASSWORD: ${{ secrets.LOCKIT_KEYSTORE_PASSWORD }}
         run: bash ./gradlew --no-daemon assembleRelease
+      - name: Show resolved Compose versions
+        if: always()
+        run: bash ./gradlew --no-daemon -q :app:dependencies --configuration releaseRuntimeClasspath | grep -E "material3:material3|compose.ui:ui:|foundation:foundation:" | sort -u | head -20 || true
       - uses: actions/upload-artifact@v4
         with:
           name: lockit-apk
