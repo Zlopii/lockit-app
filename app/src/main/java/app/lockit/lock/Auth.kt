@@ -25,7 +25,8 @@ object Auth {
             .setAllowedAuthenticators(Authenticators.BIOMETRIC_WEAK or Authenticators.DEVICE_CREDENTIAL)
             .setConfirmationRequired(false)
         if (subtitle != null) builder.setSubtitle(subtitle)
-        builder.build().authenticate(
+        try {
+            builder.build().authenticate(
             signal,
             activity.mainExecutor,
             object : BiometricPrompt.AuthenticationCallback() {
@@ -33,6 +34,10 @@ object Auth {
                 override fun onAuthenticationError(errorCode: Int, errString: CharSequence) = onFail(errorCode)
             },
         )
+        } catch (e: RuntimeException) {
+            android.util.Log.e("Lockit", "Biometric prompt failed", e)
+            onFail(BiometricPrompt.BIOMETRIC_ERROR_HW_UNAVAILABLE)
+        }
         return signal
     }
 }

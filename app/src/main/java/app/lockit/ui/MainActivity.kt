@@ -14,6 +14,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import app.lockit.CrashActivity
+import app.lockit.CrashReporter
 import app.lockit.data.Prefs
 import app.lockit.lock.Auth
 import app.lockit.lock.LockScreen
@@ -30,8 +32,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         prefs = Prefs.get(this)
+        if (CrashReporter.pending(this) != null) {
+            startActivity(Intent(this, CrashActivity::class.java))
+            finish()
+            return
+        }
+        enableEdgeToEdge()
         setContent {
             LockitTheme {
                 val needsGate = prefs.lockSelf.value && Auth.hasScreenLock(this) && !unlocked
@@ -61,6 +68,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (isFinishing) return
         resumeTick++
         // Short grace period so a trip to Settings and back doesn't ask again.
         if (unlocked && stoppedAt != 0L && SystemClock.elapsedRealtime() - stoppedAt > GRACE_MS) unlocked = false

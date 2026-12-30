@@ -16,7 +16,7 @@ object Apps {
         val pm = context.packageManager
         val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
         val iconPx = (48 * context.resources.displayMetrics.density).toInt()
-        return pm.queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(0))
+        return pm.queryLaunchers(intent)
             .asSequence()
             .map { it.activityInfo.applicationInfo }
             .distinctBy { it.packageName }
@@ -34,7 +34,7 @@ object Apps {
 
     fun label(context: Context, pkg: String): String = try {
         val pm = context.packageManager
-        pm.getApplicationInfo(pkg, PackageManager.ApplicationInfoFlags.of(0)).loadLabel(pm).toString()
+        pm.getApplicationInfo(pkg, 0).loadLabel(pm).toString()
     } catch (e: PackageManager.NameNotFoundException) {
         pkg
     }
@@ -45,6 +45,11 @@ object Apps {
         null
     }
 }
+
+@Suppress("DEPRECATION")
+private fun PackageManager.queryLaunchers(intent: Intent) =
+    if (android.os.Build.VERSION.SDK_INT >= 33) queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(0))
+    else queryIntentActivities(intent, 0)
 
 fun Drawable.toBitmap(size: Int): Bitmap {
     if (this is BitmapDrawable && bitmap != null && bitmap.width == size && bitmap.height == size) return bitmap
