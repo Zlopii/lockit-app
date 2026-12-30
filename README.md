@@ -3,7 +3,7 @@
 A small, private app lock for Pixel phones. Pick apps like Instagram, and opening them asks for your
 fingerprint, face or screen-lock PIN first.
 
-Built to feel like a stock Pixel app: Jetpack Compose, Material 3 Expressive, wallpaper-based dynamic
+Built to feel like a stock Pixel app: Jetpack Compose, Material 3 with Expressive-style shapes, wallpaper-based dynamic
 color, Pixel-style grouped settings lists, and the phone's own Google Sans font when it's there.
 
 - Android 12+ (built for Android 16)

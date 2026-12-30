@@ -14,17 +14,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -144,7 +140,6 @@ fun SettingRow(
 }
 
 /** An icon sitting in one of the Material 3 Expressive shapes (cookie, sunny, ...). */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ShapedIcon(
     icon: ImageVector,
@@ -153,9 +148,7 @@ fun ShapedIcon(
     size: Dp = 56.dp,
     cookie: Boolean = true,
 ) {
-    val shape = remember(cookie) {
-        (if (cookie) MaterialShapes.Cookie9Sided else MaterialShapes.Sunny).toShape()
-    }
+    val shape = if (cookie) ExpressiveShapes.Cookie9 else ExpressiveShapes.Sunny
     Box(
         modifier = Modifier.size(size).clip(shape).background(container),
         contentAlignment = Alignment.Center,
@@ -164,10 +157,9 @@ fun ShapedIcon(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ShapedAppIcon(icon: ImageBitmap, container: Color, size: Dp = 112.dp) {
-    val shape = remember { MaterialShapes.Cookie12Sided.toShape() }
+    val shape = ExpressiveShapes.Cookie12
     Box(
         modifier = Modifier.size(size).clip(shape).background(container),
         contentAlignment = Alignment.Center,
