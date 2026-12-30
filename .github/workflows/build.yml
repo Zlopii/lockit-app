@@ -32,6 +32,10 @@ jobs:
         env:
           LOCKIT_KEYSTORE_PASSWORD: ${{ secrets.LOCKIT_KEYSTORE_PASSWORD }}
         run: bash ./gradlew --no-daemon assembleRelease
+      - name: Check APK icon and permissions
+        run: |
+          AAPT2="$ANDROID_HOME/build-tools/36.0.0/aapt2"
+          "$AAPT2" dump badging app/build/outputs/apk/release/app-release.apk | grep -E "^(package|application|application-icon|uses-permission)" || true
       - uses: actions/upload-artifact@v4
         with:
           name: lockit-apk
