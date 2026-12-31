@@ -26,6 +26,7 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var prefs: Prefs
     private var unlocked by mutableStateOf(false)
+    private var gateMessage by mutableStateOf("Unlock to change which apps are locked")
     private var resumeTick by mutableIntStateOf(0)
     private var stoppedAt = 0L
     private var prompting = false
@@ -46,7 +47,7 @@ class MainActivity : ComponentActivity() {
                     LockScreen(
                         appLabel = "Lockit",
                         appIcon = null,
-                        message = "Unlock to change which apps are locked",
+                        message = gateMessage,
                         canUnlock = true,
                         onUnlock = ::promptSelf,
                         onCancel = null,
@@ -92,7 +93,14 @@ class MainActivity : ComponentActivity() {
                 unlocked = true
                 stoppedAt = 0L
             },
-            onFail = { prompting = false },
+            onFail = { code, msg ->
+                prompting = false
+                if (code != android.hardware.biometrics.BiometricPrompt.BIOMETRIC_ERROR_USER_CANCELED &&
+                    code != android.hardware.biometrics.BiometricPrompt.BIOMETRIC_ERROR_CANCELED
+                ) {
+                    gateMessage = msg
+                }
+            },
         )
     }
 

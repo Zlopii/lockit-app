@@ -17,7 +17,7 @@ object Auth {
         title: String,
         subtitle: String?,
         onSuccess: () -> Unit,
-        onFail: (code: Int) -> Unit,
+        onFail: (code: Int, message: String) -> Unit,
     ): CancellationSignal {
         val signal = CancellationSignal()
         val builder = BiometricPrompt.Builder(activity)
@@ -31,12 +31,12 @@ object Auth {
             activity.mainExecutor,
             object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) = onSuccess()
-                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) = onFail(errorCode)
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) = onFail(errorCode, errString.toString())
             },
         )
         } catch (e: RuntimeException) {
             android.util.Log.e("Lockit", "Biometric prompt failed", e)
-            onFail(BiometricPrompt.BIOMETRIC_ERROR_HW_UNAVAILABLE)
+            onFail(BiometricPrompt.BIOMETRIC_ERROR_HW_UNAVAILABLE, "Couldn't show the unlock prompt: ${e.message ?: e.javaClass.simpleName}")
         }
         return signal
     }

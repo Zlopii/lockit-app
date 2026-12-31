@@ -94,11 +94,13 @@ class LockActivity : ComponentActivity() {
                 LockSession.showingLockFor = null
                 finish()
             },
-            onFail = { code ->
+            onFail = { code, msg ->
                 signal = null
                 if (code == BiometricPrompt.BIOMETRIC_ERROR_NO_DEVICE_CREDENTIAL) {
                     canUnlock = false
                     message = "Set a screen lock in Settings so Lockit can protect this app."
+                } else if (code != BiometricPrompt.BIOMETRIC_ERROR_USER_CANCELED && code != BiometricPrompt.BIOMETRIC_ERROR_CANCELED) {
+                    message = msg
                 }
             },
         )
