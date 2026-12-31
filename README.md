@@ -70,6 +70,12 @@ GitHub Actions signs with a key from two repository secrets, if you add them:
 Without them the APK is signed with a throwaway debug key, so a newer build won't install over an
 older one (uninstall first). Keystores are git-ignored and never committed.
 
+## Battery
+
+Lockit does no background work of its own: no polling, timers, wake locks, foreground service or
+network. Android hands it a small event only when a new window comes to the front, it compares one
+package name against your list, and goes back to sleep. With no apps locked it skips even that.
+
 ## Limits
 
 - A locked app can show for a split second before the lock covers it.

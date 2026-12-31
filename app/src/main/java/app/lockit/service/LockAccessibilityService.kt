@@ -51,6 +51,7 @@ class LockAccessibilityService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val pkg = event.packageName?.toString() ?: return
+        if (prefs.lockedPackages.value.isEmpty()) return // nothing to guard, do no work
         if (isOverlay(pkg)) return
 
         val previous = LockSession.foreground
