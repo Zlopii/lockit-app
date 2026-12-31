@@ -54,7 +54,12 @@ class LockAccessibilityService : AccessibilityService() {
         if (isOverlay(pkg)) return
 
         val previous = LockSession.foreground
-        if (pkg == previous) return
+        if (pkg == previous) {
+            // Same app again (e.g. reopened from Recents without the launcher reporting in between).
+            // Still check: it may have been left locked.
+            maybeLock(pkg)
+            return
+        }
         LockSession.foreground = pkg
         previous?.let { LockSession.onLeft(it) }
         maybeLock(pkg)
