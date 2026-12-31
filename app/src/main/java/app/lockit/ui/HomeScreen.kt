@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
@@ -105,6 +107,7 @@ fun HomeScreen(
     var query by rememberSaveable { mutableStateOf("") }
     var showRelock by remember { mutableStateOf(false) }
     var showHelp by remember { mutableStateOf(false) }
+    var showLog by remember { mutableStateOf(false) }
 
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val page = PixelSurfaces.page
@@ -176,16 +179,19 @@ fun HomeScreen(
 
             item(key = "h_settings") { SectionHeader("Settings") }
             item(key = "relock") {
-                SettingRow("Lock again", relock.title(), 0, 3, onClick = { showRelock = true })
+                SettingRow("Lock again", relock.title(), 0, 4, onClick = { showRelock = true })
             }
             item(key = "self") {
-                SettingRow("Lock Lockit too", "Ask before anyone can change these settings", 1, 3,
+                SettingRow("Lock Lockit too", "Ask before anyone can change these settings", 1, 4,
                     onClick = { prefs.setLockSelf(!lockSelf) }) {
                     PixelSwitch(lockSelf) { prefs.setLockSelf(it) }
                 }
             }
             item(key = "help") {
-                SettingRow("Can't turn it on?", "Allow restricted settings for Lockit", 2, 3, onClick = { showHelp = true })
+                SettingRow("Can't turn it on?", "Allow restricted settings for Lockit", 2, 4, onClick = { showHelp = true })
+            }
+            item(key = "log") {
+                SettingRow("Recent activity", "What the lock saw, for bug reports", 3, 4, onClick = { showLog = true })
             }
             item(key = "footer") {
                 Text(
@@ -198,6 +204,27 @@ fun HomeScreen(
         }
     }
 
+    if (showLog) {
+        val text = remember { app.lockit.lock.LockSession.recentEvents() }
+        val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+        AlertDialog(
+            onDismissRequest = { showLog = false },
+            title = { Text("Recent activity") },
+            text = {
+                androidx.compose.foundation.text.selection.SelectionContainer {
+                    Text(
+                        text,
+                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace),
+                        modifier = Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { clipboard.setText(androidx.compose.ui.text.AnnotatedString(text)); showLog = false }) { Text("Copy") }
+            },
+            dismissButton = { TextButton(onClick = { showLog = false }) { Text("Close") } },
+        )
+    }
     if (showRelock) {
         RelockDialog(current = relock, onPick = { prefs.setRelockPolicy(it); showRelock = false }, onDismiss = { showRelock = false })
     }

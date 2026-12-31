@@ -91,6 +91,7 @@ class LockActivity : ComponentActivity() {
                 signal = null
                 succeeded = true
                 LockSession.markUnlocked(pkg)
+                LockSession.log("unlocked $pkg")
                 LockSession.showingLockFor = null
                 finish()
             },
@@ -126,6 +127,7 @@ class LockActivity : ComponentActivity() {
             // Left without unlocking (Home, Recents, another app): forget where we were so the
             // next time this app shows up in any way, it gets covered again.
             if (!succeeded && LockSession.foreground == pkg) LockSession.foreground = null
+            if (!succeeded) LockSession.log("lock left without unlocking ($pkg)")
             // Never leave a stale cover in the background; the service shows a fresh one.
             if (!succeeded) finish()
         }

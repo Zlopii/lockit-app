@@ -36,6 +36,17 @@ object LockSession {
         return stillOk
     }
 
+    private val events = ArrayDeque<String>()
+    private val timeFmt = java.text.SimpleDateFormat("HH:mm:ss.SSS", java.util.Locale.US)
+
+    /** Small in-memory log of what the lock saw, for bug reports. Never written to disk. */
+    @Synchronized fun log(line: String) {
+        events.addLast(timeFmt.format(java.util.Date()) + "  " + line)
+        while (events.size > 60) events.removeFirst()
+    }
+
+    @Synchronized fun recentEvents(): String = events.joinToString("\n").ifEmpty { "Nothing yet." }
+
     @Synchronized fun lockAll() {
         unlockedAt.clear()
         leftAt.clear()

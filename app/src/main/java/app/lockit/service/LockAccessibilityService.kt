@@ -10,6 +10,7 @@ import android.content.IntentFilter
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityManager
+import android.view.accessibility.AccessibilityWindowInfo
 import android.view.inputmethod.InputMethodManager
 import app.lockit.data.Prefs
 import app.lockit.lock.LockActivity
@@ -30,7 +31,10 @@ class LockAccessibilityService : AccessibilityService() {
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
-                Intent.ACTION_SCREEN_OFF -> LockSession.lockAll()
+                Intent.ACTION_SCREEN_OFF -> {
+                    LockSession.lockAll()
+                    LockSession.log("screen off: all apps locked")
+                }
                 // Phone unlocked: if a locked app was left open, cover it again.
                 Intent.ACTION_USER_PRESENT -> LockSession.foreground?.let { maybeLock(it) }
             }
@@ -49,21 +53,42 @@ class LockAccessibilityService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
-        val pkg = event.packageName?.toString() ?: return
+        event ?: return
         if (prefs.lockedPackages.value.isEmpty()) return // nothing to guard, do no work
-        if (isOverlay(pkg)) return
-
-        val previous = LockSession.foreground
-        if (pkg == previous) {
-            // Same app again (e.g. reopened from Recents without the launcher reporting in between).
-            // Still check: it may have been left locked.
-            maybeLock(pkg)
-            return
+        when (event.eventType) {
+            AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> {
+                val pkg = event.packageName?.toString() ?: return
+                onAppInFront(pkg, "window")
+            }
+            AccessibilityEvent.TYPE_WINDOWS_CHANGED -> {
+                // Covers Recents, quick switch and split screen, where the app's own window
+                // can come back without a window-state event.
+                val relevant = AccessibilityEvent.WINDOWS_CHANGE_ACTIVE or
+                    AccessibilityEvent.WINDOWS_CHANGE_FOCUSED or
+                    AccessibilityEvent.WINDOWS_CHANGE_ADDED
+                if (event.windowChanges and relevant == 0) return
+                val pkg = activeAppPackage() ?: return
+                onAppInFront(pkg, "focus")
+            }
         }
-        LockSession.foreground = pkg
-        previous?.let { LockSession.onLeft(it) }
+    }
+
+    private fun onAppInFront(pkg: String, source: String) {
+        if (isOverlay(pkg)) return
+        val previous = LockSession.foreground
+        if (pkg != previous) {
+            LockSession.foreground = pkg
+            previous?.let { LockSession.onLeft(it) }
+            LockSession.log("$source: $pkg (was ${previous ?: "-"})")
+        }
         maybeLock(pkg)
+    }
+
+    /** Package of the app window that has focus right now (top-most app window as fallback). */
+    private fun activeAppPackage(): String? {
+        val apps = windows.filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
+        val target = apps.firstOrNull { it.isFocused || it.isActive } ?: apps.firstOrNull() ?: return null
+        return target.root?.packageName?.toString()
     }
 
     private fun maybeLock(pkg: String) {
@@ -72,6 +97,7 @@ class LockAccessibilityService : AccessibilityService() {
         if (LockSession.showingLockFor == pkg) return
         val now = SystemClock.elapsedRealtime()
         if (lastLaunchPkg == pkg && now - lastLaunch < 400) return
+        LockSession.log("lock shown for $pkg")
         lastLaunch = now
         lastLaunchPkg = pkg
         startActivity(

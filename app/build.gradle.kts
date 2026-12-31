@@ -14,8 +14,8 @@ android {
         applicationId = "app.lockit"
         minSdk = 31
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.0.4"
+        versionCode = 6
+        versionName = "1.0.5"
     }
 
     // Signing key comes from env vars (GitHub secrets). Without them, the debug key is used.
